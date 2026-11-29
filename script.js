@@ -29,6 +29,7 @@ let eventConfig = {
 
 const BACKGROUND_TRANSITION_SECONDS = 6.0;
 const TARGET_VIDEO_VOLUME = 0.85;
+const SCROLL_STEP_PX = 260;
 
 let countdownInterval = null;
 let overlayCompleted = false;
@@ -36,6 +37,8 @@ let invitationStarted = false;
 let secondVideoStarted = false;
 let copyResetTimeout = null;
 let revealRafId = null;
+let elevatorRafId = null;
+let isElevatorRunning = false;
 
 let isAudioPlaying = false;
 let userToggledAudio = false;
@@ -136,6 +139,99 @@ function revealCornerPhoto() {
   if (badge) {
     badge.classList.add("is-visible");
   }
+}
+
+function stopElevatorAnimation(overlay) {
+  if (elevatorRafId) {
+    cancelAnimationFrame(elevatorRafId);
+    elevatorRafId = null;
+  }
+  isElevatorRunning = false;
+  if (overlay) {
+    overlay.style.scrollBehavior = "";
+  }
+}
+
+/* Actualiza la visibilidad de "DESLIZÁ HACIA ABAJO ↓" y "↑ SUBIR" según el scroll */
+function syncScrollNavigationButtons() {
+  const overlay = document.getElementById("sheet-overlay");
+  const downBtn = document.getElementById("btn-scroll-down");
+  const topBtn = document.getElementById("btn-scroll-top");
+
+  if (!overlay || !downBtn || !topBtn) return;
+
+  if (!overlayCompleted) {
+    downBtn.classList.add("hidden");
+    topBtn.classList.add("hidden");
+    return;
+  }
+
+  const maxScrollTop = Math.max(0, overlay.scrollHeight - overlay.clientHeight);
+  const isAtBottom = maxScrollTop <= 4 || overlay.scrollTop >= maxScrollTop - 16;
+
+  downBtn.classList.toggle("hidden", isAtBottom);
+  topBtn.classList.toggle("hidden", !isAtBottom || isElevatorRunning);
+}
+
+/* Desplaza hacia abajo de forma fluida al tocar "DESLIZÁ HACIA ABAJO ↓" */
+function scrollOverlayDown() {
+  const overlay = document.getElementById("sheet-overlay");
+  if (!overlay) return;
+
+  stopElevatorAnimation(overlay);
+  const maxScrollTop = Math.max(0, overlay.scrollHeight - overlay.clientHeight);
+  const nextTop = Math.min(maxScrollTop, overlay.scrollTop + SCROLL_STEP_PX);
+
+  overlay.scrollTo({
+    top: nextTop,
+    behavior: "smooth"
+  });
+}
+
+/* Sube como ascensor hasta arriba con desaceleración suave al tocar "↑ SUBIR" */
+function scrollOverlayToTopElevator() {
+  const overlay = document.getElementById("sheet-overlay");
+  const topBtn = document.getElementById("btn-scroll-top");
+  if (!overlay) return;
+
+  stopElevatorAnimation(overlay);
+
+  const startTop = overlay.scrollTop;
+  if (startTop <= 1) {
+    overlay.scrollTop = 0;
+    syncScrollNavigationButtons();
+    return;
+  }
+
+  if (topBtn) {
+    topBtn.classList.add("hidden");
+  }
+
+  isElevatorRunning = true;
+  overlay.style.scrollBehavior = "auto";
+
+  const durationMs = Math.min(1250, Math.max(550, startTop * 0.42));
+  const startTime = performance.now();
+
+  function stepElevator(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(1, elapsed / durationMs);
+    const easeInOutCubic = t < 0.5
+      ? 4 * t * t * t
+      : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    overlay.scrollTop = Math.round(startTop * (1 - easeInOutCubic));
+
+    if (t < 1) {
+      elevatorRafId = requestAnimationFrame(stepElevator);
+    } else {
+      overlay.scrollTop = 0;
+      stopElevatorAnimation(overlay);
+      syncScrollNavigationButtons();
+    }
+  }
+
+  elevatorRafId = requestAnimationFrame(stepElevator);
 }
 
 function switchToSecondVideo() {
@@ -264,6 +360,7 @@ function revealInteractiveControls() {
     overlay.classList.add("interactive");
   }
   revealCornerPhoto();
+  syncScrollNavigationButtons();
 }
 
 async function loadConfig() {
@@ -407,6 +504,7 @@ function showPanel(panelId, buttonEl) {
   });
 
   if (isAlreadyOpen) {
+    requestAnimationFrame(syncScrollNavigationButtons);
     return;
   }
 
@@ -419,6 +517,7 @@ function showPanel(panelId, buttonEl) {
   }
 
   targetPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  setTimeout(syncScrollNavigationButtons, 320);
 }
 
 function updateCountdown() {
@@ -453,6 +552,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const video2 = document.getElementById("bg-video-loop");
   const openBtn = document.getElementById("btn-open-invitation");
   const skipBtn = document.getElementById("btn-skip");
+  const scrollDownBtn = document.getElementById("btn-scroll-down");
+  const scrollTopBtn = document.getElementById("btn-scroll-top");
+  const overlay = document.getElementById("sheet-overlay");
   const copyAliasBtn = document.getElementById("btn-copy-alias");
   const audioBtn = document.getElementById("btn-audio");
 
@@ -485,6 +587,30 @@ document.addEventListener("DOMContentLoaded", () => {
       revealInteractiveControls();
     });
   }
+  if (scrollDownBtn) scrollDownBtn.addEventListener("click", scrollOverlayDown);
+  if (scrollTopBtn) {
+    scrollTopBtn.addEventListener("click", scrollOverlayToTopElevator);
+  }
+  if (overlay) {
+    overlay.addEventListener("scroll", () => {
+      if (!isElevatorRunning) {
+        syncScrollNavigationButtons();
+      }
+    }, { passive: true });
+    overlay.addEventListener("wheel", () => {
+      if (isElevatorRunning) {
+        stopElevatorAnimation(overlay);
+        syncScrollNavigationButtons();
+      }
+    }, { passive: true });
+    overlay.addEventListener("touchstart", () => {
+      if (isElevatorRunning) {
+        stopElevatorAnimation(overlay);
+        syncScrollNavigationButtons();
+      }
+    }, { passive: true });
+  }
+  window.addEventListener("resize", syncScrollNavigationButtons, { passive: true });
   if (copyAliasBtn) copyAliasBtn.addEventListener("click", copyAliasToClipboard);
 
   ["btn-fecha", "btn-lugar", "btn-contador", "btn-regalos"].forEach((id) => {
