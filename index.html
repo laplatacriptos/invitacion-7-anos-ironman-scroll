@@ -83,6 +83,28 @@
       Ver invitación →
     </button>
 
+    <!-- Botón flotante para deslizar hacia abajo (visible mientras no se llega al fondo) -->
+    <button
+      id="btn-scroll-down"
+      class="btn-scroll-down hidden"
+      type="button"
+      aria-label="Deslizar hacia abajo"
+    >
+      <span>DESLIZÁ HACIA ABAJO</span>
+      <span class="scroll-arrow-down" aria-hidden="true">↓</span>
+    </button>
+
+    <!-- Botón flotante para subir como ascensor al llegar al fondo -->
+    <button
+      id="btn-scroll-top"
+      class="btn-scroll-top hidden"
+      type="button"
+      aria-label="Subir hasta arriba"
+    >
+      <span class="scroll-arrow-up" aria-hidden="true">↑</span>
+      <span>SUBIR</span>
+    </button>
+
     <!-- Contenido interactivo escroleable sobre el video de fondo -->
     <section id="sheet-overlay" class="sheet-overlay" aria-label="Contenido de la invitación">
       <header class="sheet-header">
