@@ -261,6 +261,137 @@ body {
   pointer-events: none;
 }
 
+/* Botón flotante "DESLIZÁ HACIA ABAJO ↓" con estética Iron Man */
+.btn-scroll-down {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--stark-gold-bright);
+  background: linear-gradient(135deg, rgba(200, 16, 46, 0.86), rgba(9, 12, 20, 0.9));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--stark-gold-bright);
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.62rem, 1.9vw, 0.7rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.65),
+    0 0 14px var(--stark-red-glow),
+    inset 0 0 8px rgba(56, 189, 248, 0.22);
+  transition: opacity 0.3s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-scroll-down:hover {
+  transform: translateX(-50%) translateY(-2px);
+  border-color: var(--arc-cyan);
+  color: var(--stark-white);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.72),
+    0 0 18px var(--arc-cyan-glow);
+}
+
+.btn-scroll-down:active {
+  transform: translateX(-50%) scale(0.97);
+}
+
+.btn-scroll-down.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-arrow-down {
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--arc-cyan);
+  display: inline-block;
+  animation: arrowBounceDown 1.4s ease-in-out infinite;
+}
+
+@keyframes arrowBounceDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* Botón flotante "↑ SUBIR" al llegar al fondo con estética Iron Man */
+.btn-scroll-top {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--arc-cyan);
+  background: linear-gradient(135deg, rgba(12, 74, 110, 0.88), rgba(200, 16, 46, 0.88));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--stark-gold-bright);
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.68rem, 2.1vw, 0.76rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.65),
+    0 0 16px var(--arc-cyan-glow),
+    inset 0 0 8px rgba(253, 224, 71, 0.22);
+  transition: opacity 0.3s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-scroll-top:hover {
+  transform: translateY(-2px);
+  border-color: var(--stark-gold-bright);
+  color: var(--stark-white);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.72),
+    0 0 20px rgba(245, 158, 11, 0.55);
+}
+
+.btn-scroll-top:active {
+  transform: scale(0.97);
+}
+
+.btn-scroll-top.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-arrow-up {
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--arc-cyan);
+  display: inline-block;
+  animation: arrowFloatUp 1.4s ease-in-out infinite;
+}
+
+@keyframes arrowFloatUp {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
 /* Contenedor principal escroleable sobre el video */
 .sheet-overlay {
   position: relative;
